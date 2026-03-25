@@ -19,6 +19,10 @@ describe('formatNumber', () => {
     expect(formatNumber(45000)).toBe('45.0K');
     expect(formatNumber(500)).toBe('500');
   });
+
+  it('formats negative numbers', () => {
+    expect(formatNumber(-1500000)).toBe('-1.5M');
+  });
 });
 
 describe('formatPercentage', () => {
