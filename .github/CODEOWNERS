@@ -1,0 +1,12 @@
+# Default owners for the entire repo
+* @platform-team
+
+# Auth-related code requires security review
+src/auth/ @security-team @platform-team
+src/api/client.ts @security-team
+
+# Frontend components
+src/components/ @frontend-team
+
+# CI/CD config
+.github/ @devops-team
