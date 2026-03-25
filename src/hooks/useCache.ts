@@ -7,6 +7,15 @@ interface CacheEntry<T> {
 
 const DEFAULT_TTL = 5 * 60 * 1000; // 5 minutes
 
+/**
+ * In-memory cache hook with TTL-based expiration.
+ *
+ * Provides get/set/invalidate/clear operations for caching API responses
+ * or other expensive computations. Cache persists across re-renders but
+ * is cleared when the component unmounts.
+ *
+ * @param ttl - Time-to-live in milliseconds (default: 5 minutes)
+ */
 export function useCache<T>(ttl: number = DEFAULT_TTL) {
   const cache = useRef<Map<string, CacheEntry<T>>>(new Map());
 

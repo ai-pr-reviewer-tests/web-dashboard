@@ -4,6 +4,13 @@ import { dashboardApi } from '../api/endpoints';
 import { formatCurrency, formatNumber, formatPercentage } from '../utils/formatters';
 import type { DashboardMetrics } from '../types';
 
+/**
+ * Props for the MetricCard component.
+ * @property title - The metric label displayed above the value
+ * @property value - The formatted metric value (pre-formatted string)
+ * @property change - Optional change indicator text (e.g., "+12.5%")
+ * @property changeType - Controls the color of the change indicator
+ */
 interface MetricCardProps {
   title: string;
   value: string;
@@ -30,6 +37,18 @@ function MetricCard({ title, value, change, changeType = 'neutral' }: MetricCard
   );
 }
 
+/**
+ * Dashboard page component.
+ *
+ * Displays key business metrics in a responsive grid layout.
+ * Fetches data from the dashboard metrics API endpoint and shows
+ * loading skeletons while data is being fetched.
+ *
+ * @example
+ * ```tsx
+ * <Route path="/dashboard" element={<Dashboard />} />
+ * ```
+ */
 export function Dashboard() {
   const { data: metrics, isLoading, error } = useApi<DashboardMetrics>(
     () => dashboardApi.getMetrics(),
