@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
+import { RouteGuard } from './auth/PermissionGuard';
 import { Dashboard } from './components/Dashboard';
 import { UserList } from './components/UserList';
 import { PaymentTable } from './components/PaymentTable';
@@ -38,9 +39,30 @@ function AppLayout() {
       <main className="max-w-7xl mx-auto px-6 py-8">
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/users" element={<UserList />} />
-          <Route path="/payments" element={<PaymentTable />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route
+            path="/users"
+            element={
+              <RouteGuard requiredRoles={['admin', 'manager']}>
+                <UserList />
+              </RouteGuard>
+            }
+          />
+          <Route
+            path="/payments"
+            element={
+              <RouteGuard requiredRoles={['admin', 'analyst']}>
+                <PaymentTable />
+              </RouteGuard>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <RouteGuard requiredRoles={['admin']}>
+                <Settings />
+              </RouteGuard>
+            }
+          />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>
