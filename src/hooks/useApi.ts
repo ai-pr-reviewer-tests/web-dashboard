@@ -11,6 +11,24 @@ interface UseApiReturn<T> extends UseApiState<T> {
   refetch: () => Promise<void>;
 }
 
+/**
+ * Generic data-fetching hook with loading and error states.
+ *
+ * Wraps an async API call and manages loading, error, and data state.
+ * Automatically refetches when dependencies change.
+ *
+ * @param fetcher - Async function that returns `{ data: T }`
+ * @param deps - Dependency array that triggers refetch on change
+ * @returns Object with `data`, `error`, `isLoading`, and `refetch`
+ *
+ * @example
+ * ```tsx
+ * const { data, isLoading, error } = useApi<User[]>(
+ *   () => usersApi.list(),
+ *   []
+ * );
+ * ```
+ */
 export function useApi<T>(
   fetcher: () => Promise<{ data: T }>,
   deps: unknown[] = []
