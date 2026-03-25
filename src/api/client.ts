@@ -52,17 +52,18 @@ class ApiClient {
 
   private getAccessToken(): string | null {
     try {
-      const tokens = document.cookie
-        .split('; ')
-        .find((row) => row.startsWith('auth_token='));
-      return tokens ? tokens.split('=')[1] : null;
+      const stored = localStorage.getItem('dashboard_tokens');
+      if (!stored) return null;
+      const tokens = JSON.parse(stored);
+      return tokens.accessToken || null;
     } catch {
       return null;
     }
   }
 
   private handleUnauthorized(): void {
-    document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    localStorage.removeItem('dashboard_tokens');
+    localStorage.removeItem('dashboard_user');
     window.location.href = '/login';
   }
 
