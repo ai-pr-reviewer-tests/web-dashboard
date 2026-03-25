@@ -1,14 +1,26 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { useApi } from '../hooks/useApi';
+import { useDebounce } from '../hooks/useDebounce';
 import { usersApi } from '../api/endpoints';
 import { formatDate, formatRelativeTime } from '../utils/formatters';
 import type { User } from '../types';
 
 interface UserRowProps {
   user: User;
+  searchTerm: string;
 }
 
-function UserRow({ user }: UserRowProps) {
+/**
+ * Highlights matching text in user names by wrapping matches in <mark> tags.
+ * Uses dangerouslySetInnerHTML to render the highlighted HTML.
+ */
+function highlightMatch(text: string, query: string): string {
+  if (!query) return text;
+  const regex = new RegExp(`(${query})`, 'gi');
+  return text.replace(regex, '<mark class="bg-yellow-200 rounded px-0.5">$1</mark>');
+}
+
+function UserRow({ user, searchTerm }: UserRowProps) {
   return (
     <tr className="border-b hover:bg-gray-50">
       <td className="px-4 py-3">
@@ -27,8 +39,18 @@ function UserRow({ user }: UserRowProps) {
             </div>
           )}
           <div>
-            <p className="font-medium">{user.name}</p>
-            <p className="text-sm text-gray-500">{user.email}</p>
+            <p
+              className="font-medium"
+              dangerouslySetInnerHTML={{
+                __html: highlightMatch(user.name, searchTerm),
+              }}
+            />
+            <p
+              className="text-sm text-gray-500"
+              dangerouslySetInnerHTML={{
+                __html: highlightMatch(user.email, searchTerm),
+              }}
+            />
           </div>
         </div>
       </td>
@@ -59,10 +81,23 @@ function UserRow({ user }: UserRowProps) {
 }
 
 export function UserList() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearch = useDebounce(searchTerm, 300);
+
   const { data: users, isLoading, error } = useApi<User[]>(
     () => usersApi.list(),
     []
   );
+
+  const filteredUsers = useMemo(() => {
+    if (!users || !debouncedSearch) return users;
+    const query = debouncedSearch.toLowerCase();
+    return users.filter(
+      (user) =>
+        user.name.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query)
+    );
+  }, [users, debouncedSearch]);
 
   if (isLoading) {
     return <div className="text-center py-8 text-gray-500">Loading users...</div>;
@@ -80,7 +115,36 @@ export function UserList() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Users</h1>
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="Search users..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="border rounded-lg px-4 py-2 pl-10 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <svg
+            className="absolute left-3 top-2.5 h-4 w-4 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+        </div>
       </div>
+
+      {debouncedSearch && (
+        <p className="text-sm text-gray-500 mb-4">
+          Showing {filteredUsers?.length ?? 0} results for "{debouncedSearch}"
+        </p>
+      )}
+
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <table className="w-full">
           <thead className="bg-gray-50">
@@ -93,11 +157,16 @@ export function UserList() {
             </tr>
           </thead>
           <tbody>
-            {users?.map((user) => (
-              <UserRow key={user.id} user={user} />
+            {filteredUsers?.map((user) => (
+              <UserRow key={user.id} user={user} searchTerm={debouncedSearch} />
             ))}
           </tbody>
         </table>
+        {filteredUsers?.length === 0 && (
+          <div className="text-center py-8 text-gray-500">
+            No users found matching your search.
+          </div>
+        )}
       </div>
     </div>
   );
