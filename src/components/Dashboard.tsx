@@ -2,16 +2,18 @@ import React from 'react';
 import { useApi } from '../hooks/useApi';
 import { dashboardApi } from '../api/endpoints';
 import { formatCurrency, formatNumber, formatPercentage } from '../utils/formatters';
-import type { DashboardMetrics } from '../types';
+import { formatISO } from 'date-fns';
+import type { DashboardMetrics, DashboardAlert } from '../types';
 
 interface MetricCardProps {
   title: string;
   value: string;
   change?: string;
   changeType?: 'positive' | 'negative' | 'neutral';
+  lastUpdated: Date;
 }
 
-function MetricCard({ title, value, change, changeType = 'neutral' }: MetricCardProps) {
+function MetricCard({ title, value, change, changeType = 'neutral', lastUpdated }: MetricCardProps) {
   const changeColor =
     changeType === 'positive'
       ? 'text-green-600'
@@ -26,6 +28,7 @@ function MetricCard({ title, value, change, changeType = 'neutral' }: MetricCard
       {change && (
         <p className={`text-sm mt-1 ${changeColor}`}>{change} vs last month</p>
       )}
+      <p className="text-xs text-gray-400 mt-2">Updated: {formatISO(lastUpdated)}</p>
     </div>
   );
 }
